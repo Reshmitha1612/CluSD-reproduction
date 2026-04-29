@@ -10,7 +10,7 @@
 |------|------|
 | Durva Daga | Implementation, experiments, and evaluation |
 | Ishika Pajankar |                |
-| Kothagundlu Reshmitha |            |
+| Kothagundla Reshmitha |            |
 | Saumya Singh |         |
 | Algubelli Sreeja |         |
 
