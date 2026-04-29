@@ -1,6 +1,6 @@
 # CluSD: Cluster-based Selective Dense Text Retrieval
 ### Reproduction of *"LSTM-based Selective Dense Text Retrieval Guided by Sparse Lexical Retrieval"*
-> Yang et al., arXiv:2502.10639v1 — February 2025
+
 
 ---
 
@@ -99,26 +99,26 @@ The full 8.8M-passage corpus requires ~27 GB of uncompressed float32 embeddings 
 
 ## Methodology
 
-### Step 1 — Sparse Retrieval (`src/sparse.py`)
+### Step 1 - Sparse Retrieval (`src/sparse.py`)
 BM25 (`rank_bm25.BM25Okapi`) retrieves the top-1,000 documents per query. This plays the role of SPLADE-HT1 from the paper — both are lexical retrievers that return a ranked list used to seed the cluster selection process. BM25 requires no training or GPU.
 
-### Step 2a — IVF Clustering (`src/clustering.py`)
+### Step 2a - IVF Clustering (`src/clustering.py`)
 All document embeddings are clustered into `N = max(100, corpus_size // 1000)` clusters (100 for our 100K corpus) using FAISS `IndexIVFFlat` with inner-product metric, identical to the K-means approach described in Section 2 of the paper. `ClusterManager` stores:
 - Centroid matrix — shape `(N, 768)`
 - `cluster_to_docs` — mapping from cluster id → list of member doc indices
 - Inter-cluster neighbor graph — top-128 nearest clusters per centroid (by inner product), used as the inter-cluster similarity feature in the LSTM
 
-### Step 2b — Stage I: Overlap-Based Ranking (`src/stage1.py`)
+### Step 2b - Stage I: Overlap-Based Ranking (`src/stage1.py`)
 Implements Section 2.2 of the paper exactly. For each cluster `Ci` and each sparse result position bin `Bj`, compute:
 
-- **P(Ci, Bj)** = `|Ci ∩ Bj|` — count of documents in cluster `Ci` that appear in sparse bin `Bj`
+- **P(Ci, Bj)** = `|Ci ∩ Bj|` - count of documents in cluster `Ci` that appear in sparse bin `Bj`
 - **Q(Ci, Bj)** = mean normalized sparse score of documents in `Ci ∩ Bj`
 
 Six bins are used with boundaries `[10, 25, 50, 100, 200, 1000]`, matching the paper's bin structure for `k=1000` sparse results.
 
 Clusters are sorted by the tuple `(P[B1], P[B2], ..., P[B6], centroid_query_sim)` — a lexicographic multikey sort, with centroid distance as the final tiebreaker. The top-32 clusters are passed to Stage II.
 
-### Step 2c — Stage II: LSTM Selection (`src/stage2_lstm.py`)
+### Step 2c - Stage II: LSTM Selection (`src/stage2_lstm.py`)
 A single-layer LSTM (hidden size 32, matching the paper) processes the 32 Stage I clusters as a sequence. For each cluster it outputs a logit; after sigmoid, clusters with score ≥ θ (default θ=0.05) are selected.
 
 **Feature vector per cluster (19 dimensions total):**
@@ -126,7 +126,7 @@ A single-layer LSTM (hidden size 32, matching the paper) processes the 32 Stage 
 | Group | Dim | Description |
 |-------|-----|-------------|
 | Query-cluster similarity | 1 | `dot(q_emb, centroid_i)` |
-| Inter-cluster similarity | 6 | `AvgDist(Ci, Aj)` — mean centroid sim to each of 6 consecutive cluster bins |
+| Inter-cluster similarity | 6 | `AvgDist(Ci, Aj)` - mean centroid sim to each of 6 consecutive cluster bins |
 | Count overlap P | 6 | `\|Ci ∩ Bj\|` for 6 sparse position bins |
 | Score overlap Q | 6 | Mean normalized sparse score of `Ci ∩ Bj` for 6 bins |
 
@@ -136,7 +136,7 @@ Features are z-score normalized per query before input to the LSTM.
 
 **Loss**: `BCEWithLogitsLoss` with `pos_weight` set to the negative/positive class ratio, to correct for the severe class imbalance (most clusters are negative). Adam optimizer, lr=1e-3, 100 epochs.
 
-### Step 3 — Score Fusion (`src/fusion.py`)
+### Step 3 - Score Fusion (`src/fusion.py`)
 
 ```
 score(d) = α × sparse_norm(d) + (1 − α) × dense_norm(d)
@@ -150,7 +150,7 @@ Both score lists are min-max normalized per query before fusion. We sweep α ∈
 
 All experiments run on the 100K MS MARCO subset with 150 test queries.
 
-### Alpha = 0.05 (Dense-dominated — closest to paper's best setting)
+### Alpha = 0.05 (Dense-dominated - closest to paper's best setting)
 
 | Method | MRR@10 | NDCG@10 | Recall@1K | Clusters Visited |
 |--------|--------|---------|-----------|-----------------|
@@ -205,7 +205,7 @@ All experiments run on the 100K MS MARCO subset with 150 test queries.
 | Feature normalization | Not specified | Z-score per query |
 | Class imbalance | Not specified | `pos_weight` in BCEWithLogitsLoss |
 
-No official code was released with the paper. This is an independent implementation following the paper's algorithmic descriptions in Sections 2.1–2.3.
+
 
 ---
 
