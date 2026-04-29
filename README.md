@@ -9,6 +9,10 @@
 | Name | Role |
 |------|------|
 | Durva Daga | Implementation, experiments, and evaluation |
+| Ishika Pajankar |                |
+| Kothagundlu Reshmitha |            |
+| Saumya Singh |         |
+| Algubelli Sreeja |         |
 
 ---
 
