@@ -6,18 +6,6 @@
 
 ---
 
-## 👥 Team Members & Contributions
-
-| Name | Role & Core Contributions |
-|---|---|
-| **Durva Daga** | **LSTM & Fusion** — Implemented the PyTorch Stage II LSTM, the 19-dimensional FAISS/lexical features, training class imbalance via dynamic weighted BCE loss, α sensitivity experiments to optimize hybrid fusion. |
-| **Reshmitha Kothagundla** | **Data Infrastructure & Sparse Retrieval** — OOM-safe streaming data loader, validated the 100K subset, and integrated the BM25 lexical search pipeline. |
-| **Saumya Singh** | **Dense Space & Clustering** — Generated SimLM embeddings, implemented FAISS IVF clustering, topological neighbor graph, and the dynamic cluster scaling logic. |
-| **Ishika Pajankar** | **Evaluation & Baselines** — Evaluation using the MRR@10 and NDCG@10 metrics, implemented the dense, IVF, and reranking baseline architectures. |
-| **Sreeja Algubelli** | **Integration & System Testing** — Assembled the end-to-end modular pipeline, managed Google Colab reproducibility, and handled system documentation. |
-
----
-
 ## 📋 Overview
 
 This repository reproduces **CluSD** (Cluster-based Selective Dense Retrieval), a hybrid retrieval system designed to eliminate the need for exhaustive dense search over millions of documents. Rather than running two independent full retrieval passes, CluSD uses BM25 sparse results as a low-cost *guide* to intelligently select only the most relevant document clusters for dense comparison.
